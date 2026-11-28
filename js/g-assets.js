@@ -311,7 +311,7 @@
     const base = 'assets/models/', one = (f, fn) => G.loadGLB(base + f).then(fn).catch(err => console.warn('[models] ' + f + ' not loaded, using the built-in model:', err && err.message));
     return Promise.all([one('m1a2.glb', r => { A.tank = prepM1(r); }), one('ah64.glb', r => { A.heli = prepHeli(r); }), one('lav3.glb', r => { A.lav = prepLAV(r); }), one('soldier.glb', r => { A.soldier = prepSoldier(r); })]);
   }
-  G.assetsPending = location.protocol !== 'file:' && G.gfx.models;          // the low graphics preset (phones by default) keeps to the light procedural models
+  G.assetsPending = location.protocol !== 'file:' && G.gfx.models;          // the lowest graphics preset ('lite') keeps to the light procedural models
   G.assetsReady = (G.assetsPending ? load() : Promise.resolve()).then(() => { G.assetsPending = false; });
   G.buildTank = team => A.tank ? buildTank(team) : proc.tank(team);
   G.buildHeli = team => A.heli ? buildHeli(team) : proc.heli(team);

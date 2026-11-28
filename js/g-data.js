@@ -7,6 +7,7 @@ G.lerp = (a, b, t) => a + (b - a) * t;
 /* Device and graphics preset, decided before anything else loads (g-assets.js reads it to leave the heavy imported models out on
    low). Phones: touch with a short screen side under 600 px; tablets: other touch screens; everything else is a desktop.
    Graphics 'auto' picks low on phones, medium on tablets and high on desktops; the player can override it (settings, ef-settings.gfx).
+   Every preset loads the imported vehicle and soldier models except 'lite', for devices that run short of memory.
    pr = highest render pixel ratio, shadow = shadow map size, models = load the imported .glb models, haze = share of the drifting dust banks. */
 G.device = (function () {
   let coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) { }
@@ -17,7 +18,8 @@ G.device = (function () {
 G.GFX = {
   high: { name: '高', pr: 1.75, shadow: 2048, models: true, haze: 1 },
   medium: { name: '中', pr: 1.25, shadow: 1536, models: true, haze: .7 },
-  low: { name: '低', pr: 1, shadow: 1024, models: false, haze: .45 }
+  low: { name: '低', pr: 1, shadow: 1024, models: true, haze: .45 },
+  lite: { name: '最低', pr: 1, shadow: 1024, models: false, haze: .3 }
 };
 G.gfxAuto = () => G.device.phone ? 'low' : G.device.tablet ? 'medium' : 'high';
 G.gfxPick = function () { let k = 'auto'; try { k = JSON.parse(localStorage.getItem('ef-settings') || '{}').gfx || 'auto'; } catch (e) { } return G.GFX[k] ? k : G.gfxAuto(); };
