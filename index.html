@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#14170f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="焦土前線">
+<title>焦土前線</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@500;700;800&family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0"></canvas>
+
+  <div id="hud" hidden>
+    <canvas id="h-compass" width="640" height="56"></canvas>
+    <div class="h-tl">
+      <div class="h-wave"><span class="k" id="h-mk">波次</span><b id="h-wave">1</b></div>
+      <div class="h-sub"><span id="h-left">殘敵 0</span> · <span id="h-score">0</span> 分</div>
+      <div id="h-radio"></div>
+    </div>
+    <canvas id="h-radar" width="264" height="264"></canvas>
+    <div id="h-cross"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="h-hit"></div>
+    <div id="h-banner"><div id="h-banner-k"></div><div id="h-banner-t"></div></div>
+    <div id="h-obj"></div>
+    <div id="h-cap" hidden><span id="h-cap-t"></span><div class="capbar"><i id="h-cap-f"></i></div></div>
+    <div id="h-feed"></div>
+    <div id="h-hint"></div>
+    <div id="h-use" hidden></div>
+    <div id="h-lock" hidden></div>
+    <div id="h-gun" hidden></div>
+    <div id="h-pip" hidden></div>
+    <div id="h-tgt" hidden><span id="h-tgt-t"></span></div>
+    <div id="h-warn" hidden>飛彈來襲</div>
+    <canvas id="h-map" width="600" height="600" hidden></canvas>
+    <div class="h-bl">
+      <div class="h-hp-n"><div class="h-hp" id="h-hp-bar"><i id="h-hp-fill"></i></div><b id="h-hp">100</b></div>
+      <span id="h-stance">站立</span>
+    </div>
+    <div class="h-br">
+      <div id="h-wname"></div>
+      <div class="h-ammo"><b id="h-ammo">30</b><span id="h-res">/ 180</span></div>
+      <div class="h-meta"><span id="h-mode">全自動</span><span id="h-nade">手榴彈 ×2</span></div>
+      <div class="h-slots"><span id="h-s1">1 主武器</span><span id="h-s2">2 副武器</span><span id="h-s3">3 飛彈</span></div>
+    </div>
+    <div id="h-dmg"></div>
+    <div id="h-dir"></div>
+    <div id="h-scope" hidden><i></i></div>
+  </div>
+
+  <!-- touch controls: the class on #touch (mode-inf / mode-veh / mode-air / mode-dep / mode-none) decides which buttons show -->
+  <div id="touch" hidden>
+    <div id="t-stick" hidden><i></i></div>
+    <div class="tb c-fight" id="tb-fire">射擊</div>
+    <div class="tb c-inf" id="tb-ads">開鏡</div>
+    <div class="tb c-inf" id="tb-jump">跳</div>
+    <div class="tb c-inf" id="tb-reload">換彈</div>
+    <div class="tb c-inf" id="tb-swap">切槍</div>
+    <div class="tb c-inf" id="tb-nade">手榴彈</div>
+    <div class="tb c-inf" id="tb-smoke">煙霧</div>
+    <div class="tb c-fight" id="tb-use">載具</div>
+    <div class="tb c-inf" id="tb-crouch">姿勢</div>
+    <div class="tb c-inf" id="tb-leanl">◁探</div>
+    <div class="tb c-inf" id="tb-leanr">探▷</div>
+    <div class="tb c-veh" id="tb-alt">機槍</div>
+    <div class="tb c-veh" id="tb-vsmoke">煙幕</div>
+    <div class="tb c-veh" id="tb-zoom">縮放</div>
+    <div class="tb c-air" id="tb-hsel">切換</div>
+    <div class="tb c-air" id="tb-up">升</div>
+    <div class="tb c-air" id="tb-dn">降</div>
+    <div class="t-dep c-dep">
+      <div class="tb" id="tb-d0">步兵</div><div class="tb" id="tb-d1">戰車</div><div class="tb" id="tb-d2">輪式</div><div class="tb" id="tb-d3">直升機</div><div class="tb" id="tb-d4">防空</div>
+    </div>
+    <div class="tb t-top" id="tb-map">地圖</div>
+    <div class="tb t-top" id="tb-pause">Ⅱ</div>
+  </div>
+
+  <!-- touch button layout editor: drag buttons, pick the set, scale them -->
+  <div id="tlayout" hidden>
+    <div class="tl-bar">
+      <div class="tl-sets"><button class="tab on" data-set="inf">步行</button><button class="tab" data-set="veh">載具</button><button class="tab" data-set="air">直升機</button></div>
+      <label class="tl-size">大小<input type="range" id="tl-size" min="0.7" max="1.5" step="0.05"><output id="tl-size-o"></output></label>
+      <button class="btn" id="tl-reset">恢復預設</button>
+      <button class="btn primary" id="tl-done">完成</button>
+    </div>
+    <p class="tl-help">拖曳按鈕到想要的位置，放開就會儲存；三組按鈕（步行、載具、直升機）各自調整，射擊與載具鈕三組共用。</p>
+  </div>
+
+  <div id="rotate"><div><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 44a22 22 0 0 0 30 12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M36 52l5 4-6 3" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>請把手機轉成橫向</b><span>轉好後點「繼續作戰」</span></div></div>
+
+  <section id="title" class="screen">
+    <div class="t-block">
+      <p class="eyebrow">Operation Emberfall · 第 7 戰區 · 座標 38S MB 4512</p>
+      <h1>焦土前線<span>EMBERFALL</span></h1>
+      <p class="t-lede">四張戰場、五種任務：獨自生存，帶小隊佔點、守點、奪回機密物資，或投入 24 對 24 的三階段攻防，駕駛戰車與直升機。先到軍械庫挑好槍、配件與飛彈，再上場。</p>
+      <div class="t-actions">
+        <button class="btn primary" id="b-armory">進入軍械庫</button>
+        <button class="btn" id="b-deploy">選擇任務並部署</button>
+        <button class="btn" id="b-keys">鍵位設定</button>
+      </div>
+      <p class="t-touch">觸控操作：左半邊拖曳移動（推到底衝刺）、右半邊拖曳轉動視角，右下角射擊；進入載具後按鈕會換成駕駛用的。</p>
+      <p class="t-best" id="t-best"></p>
+    </div>
+    <dl class="t-keys" id="t-keys"></dl>
+  </section>
+
+  <section id="armory" class="screen" hidden>
+    <header class="ar-head">
+      <div><p class="eyebrow">Armory · 裝備整備</p><h2>軍械庫</h2></div>
+      <div class="tabs">
+        <button class="tab on" data-tab="primary" id="tab-primary">主武器</button>
+        <button class="tab" data-tab="secondary" id="tab-secondary">副武器</button>
+        <button class="tab" data-tab="launcher" id="tab-launcher">飛彈</button>
+      </div>
+      <div class="ar-actions">
+        <button class="btn" id="ar-back">返回</button>
+        <button class="btn primary" id="ar-go">部署</button>
+      </div>
+    </header>
+    <div class="ar-grid">
+      <div class="ar-rack" id="ar-rack"></div>
+      <div class="ar-bench">
+        <div class="ar-stage">
+          <canvas id="ar-view"></canvas>
+          <div class="ar-id"><span class="k" id="ar-cls"></span><h3 id="ar-name"></h3><p id="ar-note"></p></div>
+          <div class="ar-nums" id="ar-nums"></div>
+        </div>
+        <div class="ar-stats" id="ar-stats"></div>
+      </div>
+      <div class="ar-parts" id="ar-parts"></div>
+    </div>
+  </section>
+
+  <section id="pause" class="screen overlay" hidden>
+    <div class="card">
+      <h2>暫停</h2>
+      <p id="p-msg">戰線還撐著。準備好就回去。</p>
+      <div class="col">
+        <button class="btn primary" id="p-resume">繼續作戰</button>
+        <button class="btn" id="p-armory">軍械庫（更換武器與配件）</button>
+        <button class="btn" id="p-keys">鍵位設定</button>
+        <button class="btn" id="p-layout">調整觸控按鈕</button>
+        <button class="btn" id="p-restart">重新開始</button>
+        <button class="btn" id="p-quit">回到主畫面</button>
+      </div>
+      <div class="col">
+        <label class="set" for="s-sens">靈敏度<input type="range" id="s-sens" min="0.3" max="2.5" step="0.05"><output id="o-sens"></output></label>
+        <label class="set" for="s-vol">音量<input type="range" id="s-vol" min="0" max="1" step="0.05"><output id="o-vol"></output></label>
+        <label class="set" for="s-fov">視野<input type="range" id="s-fov" min="60" max="100" step="1"><output id="o-fov"></output></label>
+        <label class="set" for="s-gfx">畫質<select id="s-gfx"><option value="auto">自動</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select><output id="o-gfx"></output></label>
+        <p class="set-note" id="gfx-note" hidden>載具與士兵模型會在重新整理頁面後切換。</p>
+        <button class="btn" id="p-full">全螢幕</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="mission" class="screen overlay" hidden>
+    <div class="card card-wide">
+      <h2>選擇任務</h2>
+      <div class="ms-grid">
+        <div class="kgroup"><h3>模式</h3><div class="ms-list" id="ms-modes"></div></div>
+        <div class="kgroup"><h3>戰場</h3><div class="ms-list" id="ms-maps"></div></div>
+        <div class="kgroup" id="ms-side-g" hidden><h3>陣營</h3><div class="ms-list" id="ms-side"></div></div>
+        <div class="kgroup" id="ms-diff-g" hidden><h3>難度</h3><div class="ms-list" id="ms-diff"></div></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="ms-back">返回</button>
+        <button class="btn" id="ms-armory">軍械庫</button>
+        <button class="btn primary" id="ms-go">開始任務</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="keys" class="screen overlay" hidden>
+    <div class="card card-wide">
+      <h2>鍵位設定</h2>
+      <p id="k-msg"></p>
+      <div class="keys-grid" id="k-list"></div>
+      <div class="row">
+        <button class="btn" id="k-reset">恢復預設</button>
+        <button class="btn primary" id="k-back">完成</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="dead" class="screen overlay" hidden>
+    <div class="card">
+      <h2 id="d-h">陣亡</h2>
+      <p id="d-msg"></p>
+      <dl class="debrief">
+        <div><dt id="d-k1">撐到波次</dt><dd id="d-wave">1</dd></div>
+        <div><dt>擊殺</dt><dd id="d-kills">0</dd></div>
+        <div><dt>爆頭</dt><dd id="d-hs">0</dd></div>
+        <div><dt>命中率</dt><dd id="d-acc">0%</dd></div>
+        <div><dt>分數</dt><dd id="d-score">0</dd></div>
+        <div><dt>最佳分數</dt><dd id="d-best">0</dd></div>
+      </dl>
+      <div class="col">
+        <button class="btn primary" id="d-retry">重新部署</button>
+        <button class="btn" id="d-armory">軍械庫</button>
+        <button class="btn" id="d-title">回到主畫面</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="fatal" hidden></div>
+</div>
+<!-- three.js r128：優先載入本機 vendor/three.min.js（離線可用），沒有時才改用 CDN。 -->
+<script>
+(function () {
+  var files = ['js/g-data.js', 'js/g-glb.js', 'js/g-models.js', 'js/g-assets.js', 'js/g-world.js', 'js/g-maps.js', 'js/g-map-highland.js', 'js/g-game.js'];
+  function load(src, ok, fail) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); }
+  function next(i) { if (i < files.length) load(files[i], function () { next(i + 1); }, function () { showFatal('遊戲檔案載入失敗：' + files[i]); }); }
+  function showFatal(msg) { var f = document.getElementById('fatal'); f.textContent = msg; f.hidden = false; document.getElementById('title').hidden = true; }
+  load('vendor/three.min.js', function () { next(0); }, function () {
+    load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', function () { next(0); }, function () { showFatal('無法載入 3D 引擎（three.js）。請連上網路，或把 three.min.js r128 放到 vendor/ 資料夾。'); });
+  });
+})();
+</script>
+</body>
+</html>

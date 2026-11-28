@@ -1,0 +1,23 @@
+Imported 3D models (from Sketchfab). The game splits, rescales, re-poses and recolours them at load time.
+
+m1a2.glb — main battle tank
+  This work is based on "M1A2 Abrams" (https://sketchfab.com/3d-models/m1a2-abrams-25309fa064e947379dfef6f0de9aa5de)
+  by Jeyhun1985 (https://sketchfab.com/Jeyhun1985) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  Modified with tools/pack_m1a2.py: split into hull / turret / gun / barrel / tracks / wheels, moved into game space,
+  details under 2 cm welded, a low-detail copy added, textures resized, emission removed. Recoloured in game.
+
+ah64.glb — attack helicopter
+  This work is based on "Ah64" (https://sketchfab.com/3d-models/ah64-3bc9b90cc97a40a6bfc13237329ce51b)
+  by manilov.ap (https://sketchfab.com/manilov.ap) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  Repacked from glTF + textures into a single .glb; no geometry changed in the file.
+
+lav3.glb — wheeled fighting vehicle, and the hull of the air-defence vehicle
+  This work is based on "LAV III ISC" (https://sketchfab.com/3d-models/lav-iii-isc-ebbbb577eae1458693089b02e2dad1c6)
+  by 42manako (https://sketchfab.com/42manako) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+  Non-commercial use only.
+
+soldier.glb — every soldier
+  This work is based on "Army Character 1" (https://sketchfab.com/3d-models/army-character-1-88220551ef284e69a96327a11c29502c)
+  by Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Because one model is CC-BY-NC-4.0, the game as a whole is for non-commercial use while it includes lav3.glb.
